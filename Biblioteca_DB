@@ -1,0 +1,111 @@
+CREATE TABLE autores (
+    id_autor INT PRIMARY KEY,
+    nome_autor VARCHAR(100)
+);
+
+CREATE TABLE livros (
+    id_livro INT PRIMARY KEY,
+    titulo VARCHAR(100),
+    genero VARCHAR(50),
+    quantidade_estoque INT,
+    id_autor INT,
+    FOREIGN KEY (id_autor) REFERENCES autores(id_autor)
+);
+
+CREATE TABLE vendas (
+    id_venda INT PRIMARY KEY,
+    id_livro INT,
+    data_venda DATE,
+    quantidade INT,
+    FOREIGN KEY (id_livro) REFERENCES livros(id_livro)
+);
+
+INSERT INTO autores (id_autor, nome_autor)
+VALUES 
+(1, 'Machado de Assis'), 
+(2, 'John Green'),
+(3, 'Clarice Lispector'),
+(4, 'George Orwell'),
+(5, 'José Saramago');
+
+
+INSERT INTO livros (id_livro, titulo, genero, quantidade_estoque, id_autor)
+VALUES
+(1, 'Dom Casmurro', 'Clássico', 4, 1),
+(2, 'A Culpa é das Estrelas', 'Romance', 6, 2),
+(3, 'A Hora da Estrela', 'Ficção', 3, 3),
+(4, '1984', 'Distopia', 5, 4); 
+
+
+INSERT INTO vendas (id_venda, id_livro, data_venda, quantidade) 
+VALUES
+(1, 1, '2025-06-10', 2),
+(2, 2, '2025-06-10', 1),
+(3, 1, '2025-06-11', 1),
+(4, 3, '2025-06-11', 2);
+
+-- Mostrar Livros cadastrados 
+SELECT * FROM livros;
+
+-- Mostrar apenas livros do genero romance
+SELECT titulo, genero
+FROM livros
+WHERE genero = 'Romance';
+
+-- Mostrar autores unicos (sem repetição)
+SELECT DISTINCT nome_autor
+FROM autores;
+
+--Combinar titulos e nomes de autores em uma coluna sóautores
+SELECT titulo AS item FROM livros
+UNION
+SELECT nome_autor AS item FROM autores;
+
+-- Soma total de exemplares no estoque
+SELECT SUM(quantidade_estoque) AS total_exemplares
+FROM livros;
+
+-- Contar autores unicos
+SELECT COUNT(DISTINCT nome_autor) AS total_autores
+FROM autores;
+
+-- Calcular a media de vendas
+SELECT AVG(quantidade) AS media_vendas
+FROM vendas;
+
+-- Quantidade vendida maxima e minima
+SELECT MAX(quantidade), MIN(quantidade)
+FROM vendas
+
+-- Agrupar os livros por genero e contar quantidade existente em cada um e filtrar onde a quantidade é 1
+SELECT genero, COUNT(*) AS total_livros
+FROM livros
+GROUP BY genero
+HAVING count(*) = 1;
+
+-- Ordenar por quantidade em estoque por ordem decrescente
+SELECT titulo, quantidade_estoque
+FROM livros
+ORDER BY quantidade_estoque DESC;
+
+-- Mostrar os livros vendidos e quem são os autores e a data de venda
+SELECT livros.titulo, autores.nome_autor, vendas.data_venda
+from livros
+inner JOIN autores ON livros.id_autor = autores.id_autor
+INNER JOIN vendas ON livros.id_livro = vendas.id_livro;
+
+-- Quais são os livros cadastrados, mas ainda não foram vendidos?
+SELECT livros.titulo, vendas.id_livro
+FROM livros
+LEFT JOIN vendas ON livros.id_livro = vendas.id_livro
+WHERE vendas.id_livro IS NULL;
+
+-- Listar todos os autores mesmo os que ainda não tem livros cadastrados 
+SELECT autores.nome_autor, livros.titulo
+FROM livros
+RIGHT JOIN autores ON livros.id_autor = autores.id_autor;
+
+-- Mostrar tudo 
+SELECT autores.nome_autor, livros.titulo
+FROM autores
+FULL JOIN livros ON autores.id_autor = livros.id_autor
